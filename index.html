@@ -413,8 +413,9 @@ function trackerPage(y, m, back, flat, reds) {
   if (st.dots && dBot - dTop >= 0) {
     // 점은 도트 간격마다 찍고, 마지막 줄 자리에는 표와 같은 가로선을 그어 아래를 닫아요
     const nR = Math.floor((dBot - dTop) / dg + 1e-6), yEnd = dTop + nR * dg;
+    const dx = (W - 2 * side) / Math.max(1, Math.round((W - 2 * side) / dg)); // 가로 간격을 살짝 조정해 첫 점과 끝 점이 선의 양 끝에 오게 해요
     let c = '';
-    for (let i = 0; i < nR; i++) for (let xx = side; xx <= W - side + 1e-6; xx += dg) c += `<circle cx="${f(xx)}" cy="${f(dTop + i * dg)}" r="${f(Math.max(.15, lw * 1.2))}"/>`;
+    for (let i = 0; i < nR; i++) for (let xx = side; xx <= W - side + 1e-6; xx += dx) c += `<circle cx="${f(xx)}" cy="${f(dTop + i * dg)}" r="${f(Math.max(.15, lw * 1.2))}"/>`;
     dots = `<svg class="grid" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm"><g fill="${st.yearColor}">${c}</g>`
       + `<line x1="${side}" y1="${f(yEnd)}" x2="${f(W - side)}" y2="${f(yEnd)}" stroke="${lc}" stroke-width="${lw}"/></svg>`;
   }
