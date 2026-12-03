@@ -229,7 +229,7 @@ const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
   mode:'dated', year:2027, from:1, to:12, style:'1', yearPos:'br', title:'',
   rowsN:12, nameW:30, sum:false, dow:'none', vlines:'light', weekLine:false, shade:false, habits:'',
-  font:"'Open Sans'", customFont:'', fsMonth:18, fsDay:5, fsDate:6, fsName:6.5, fsTitle:9, titleItalic:true, titleFont:'same', customTitleFont:'', nameFont:'same', customNameFont:'', nameItalic:false,
+  font:"'Open Sans'", customFont:'', fsMonth:15, fsDay:5, fsDate:6, fsName:6.5, fsTitle:9, titleItalic:true, titleFont:'same', customTitleFont:'', nameFont:'same', customNameFont:'', nameItalic:false,
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', shadeColor:'#f4efeb', satColor:false, sat:'#3a62a8',
   holidays:true, extraRed:'',
   w:86, h:171, mRing:10, mFree:5, mEnd:5, turn:'cw',
@@ -338,6 +338,9 @@ function trackerPage(y, m, back, flat, reds) {
   const dowH = hasDow ? 3.6 : 0, dateH = 4.6;
   const rowsT = `${hasDow ? dowH + 'mm ' : ''}${dateH}mm repeat(${N},1fr)`;
   const hr = hasDow ? 2 : 1; // row index of date numbers
+  // 날짜 칸이 좁으면(67×105 같은 작은 속지) 두 자리 날짜가 칸에 들어가도록 글자를 줄여요
+  const dayW0 = (W - 2 * side - st.nameW - (st.sum ? 7 : 0)) / nDays;
+  const dtFit = Math.min(+st.fsDate, dayW0 * 2.1), dtSz = dtFit < +st.fsDate ? `;font-size:${+dtFit.toFixed(2)}pt` : '';
   let g = '';
 
   // month label in the header of the name column
@@ -365,7 +368,7 @@ function trackerPage(y, m, back, flat, reds) {
       const t = st.dow === '1' ? DAYS[dowIdx][0] : DAYS[dowIdx].slice(0,2);
       g += `<div class="dw${cls}" style="grid-row:1;grid-column:${col}">${t}</div>`;
     }
-    g += `<div class="dt${cls}" style="grid-row:${hr};grid-column:${col}">${d}</div>`;
+    g += `<div class="dt${cls}" style="grid-row:${hr};grid-column:${col}${dtSz}">${d}</div>`;
     for (let r = 0; r < N; r++) {
       g += `<div class="cell ht ${vline}${wkend ? ' sh' : ''}" style="grid-row:${hr+1+r};grid-column:${col}"></div>`;
     }
@@ -387,7 +390,8 @@ function trackerPage(y, m, back, flat, reds) {
   const lw = +st.lineW, lc = st.lineColor, f = v => +v.toFixed(4);
   const vLn = (x, w, c) => `<line x1="${f(x + w / 2)}" y1="${f(hdr)}" x2="${f(x + w / 2)}" y2="${f(gh)}" stroke="${c}" stroke-width="${w}"/>`;
   let ln = '';
-  for (let r = 0; r < N; r++) { const yy = f(hdr + r * rowH + lw / 2); ln += `<line x1="0" y1="${yy}" x2="${f(gw)}" y2="${yy}" stroke="${lc}" stroke-width="${lw}"/>`; }
+  // 줄마다 위 선을 긋고, 맨 아래 줄은 밑선까지 그어요
+  for (let r = 0; r <= N; r++) { const yy = f(r < N ? hdr + r * rowH + lw / 2 : gh - lw / 2); ln += `<line x1="0" y1="${yy}" x2="${f(gw)}" y2="${yy}" stroke="${lc}" stroke-width="${lw}"/>`; }
   for (let d = 1; d <= nDays; d++) {
     const x = +st.nameW + (d - 1) * dayW;
     const solid = d === 1 || (st.weekLine && y && new Date(y, m-1, d).getDay() === 0);
