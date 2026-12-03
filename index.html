@@ -91,6 +91,8 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>날짜 세로선</label><div class="seg" data-k="vlines"><button data-v="none">없음</button><button data-v="light">연하게</button><button data-v="solid">진하게</button></div></div>
     <div class="row"><label>주 구분선 (일요일 앞)</label><input type="checkbox" data-k="weekLine"></div>
     <div class="row"><label>주말 칸 음영</label><input type="checkbox" data-k="shade"></div>
+    <div class="row"><label>아래 빈 공간에 도트</label><input type="checkbox" data-k="dots"></div>
+    <div class="row" id="dotRow"><label>도트 간격 (mm)</label><input type="number" data-k="dotGap" min="2" step=".5"></div>
     <p class="hint">토·일요일 칸에 옅은 색을 깔아요. 색은 아래 ‘색과 선’에서 바꿔요.</p>
     <div class="row"><label>습관 이름 (줄마다)</label></div>
     <textarea data-k="habits" placeholder="한 줄에 하나씩. 비워 두면 빈칸으로 나와요."></textarea>
@@ -230,7 +232,7 @@ let HOL = {"2025-01-01": "1월1일", "2025-01-27": "임시공휴일", "2025-01-2
 const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
   mode:'dated', year:2027, from:1, to:12, style:'1', yearPos:'br', title:'',
-  rowsN:12, rowH:0, nameW:30, sum:false, dow:'none', vlines:'light', weekLine:false, shade:false, habits:'',
+  rowsN:12, rowH:0, dots:false, dotGap:4, nameW:30, sum:false, dow:'none', vlines:'light', weekLine:false, shade:false, habits:'',
   font:"'Open Sans'", customFont:'', fsMonth:15, fsDay:5, fsDate:6, fsName:6.5, fsTitle:9, titleItalic:true, titleFont:'same', customTitleFont:'', nameFont:'same', customNameFont:'', nameItalic:false,
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', shadeColor:'#f4efeb', satColor:false, sat:'#3a62a8',
   holidays:true, extraRed:'',
@@ -405,7 +407,18 @@ function trackerPage(y, m, back, flat, reds) {
   }
   if (st.sum) ln += vLn(+st.nameW + nDays * dayW, lw, lc);
   const grid = `<svg class="grid" viewBox="0 0 ${f(gw)} ${f(gh)}" preserveAspectRatio="none">${ln}</svg>`;
-  const inner = `<div class="g" style="left:${side}mm;right:${side}mm;top:${top + titleH}mm;height:${f(gh)}mm;grid-template-columns:${cols};grid-template-rows:${rowsT}">${g}${grid}</div>${title}${yb}`;
+  // 표 아래 남는 공간에 도트(선택): 표 왼쪽 끝에 맞춰 간격마다 찍어요
+  let dots = '';
+  const dg = Math.max(2, +st.dotGap || 4), dTop = top + titleH + gh + dg, dBot = H - bot;
+  if (st.dots && dBot - dTop >= 0) {
+    // 점은 도트 간격마다 찍고, 마지막 줄 자리에는 표와 같은 가로선을 그어 아래를 닫아요
+    const nR = Math.floor((dBot - dTop) / dg + 1e-6), yEnd = dTop + nR * dg;
+    let c = '';
+    for (let i = 0; i < nR; i++) for (let xx = side; xx <= W - side + 1e-6; xx += dg) c += `<circle cx="${f(xx)}" cy="${f(dTop + i * dg)}" r="${f(Math.max(.15, lw * 1.2))}"/>`;
+    dots = `<svg class="grid" viewBox="0 0 ${W} ${H}" style="width:${W}mm;height:${H}mm"><g fill="${st.yearColor}">${c}</g>`
+      + `<line x1="${side}" y1="${f(yEnd)}" x2="${f(W - side)}" y2="${f(yEnd)}" stroke="${lc}" stroke-width="${lw}"/></svg>`;
+  }
+  const inner = `<div class="g" style="left:${side}mm;right:${side}mm;top:${top + titleH}mm;height:${f(gh)}mm;grid-template-columns:${cols};grid-template-rows:${rowsT}">${g}${grid}</div>${dots}${title}${yb}`;
   // rotate landscape canvas onto the portrait page
   const tf = st.turn === 'cw'
     ? `transform:translateY(${st.h}mm) rotate(-90deg)`   // canvas top -> page left (ring side of a right-hand page)
@@ -499,6 +512,7 @@ function render() {
   show('customNameFontRow', st.nameFont === 'custom');
   show('fsDayRow', st.dow !== 'none');
   show('shadeRow', st.shade);
+  show('dotRow', st.dots);
   show('satRow', st.satColor);
   ['cropRow','orientRow','safeRow'].forEach(id => show(id, st.sheet !== 'orig'));
   ['backXRow','backYRow','backHint'].forEach(id => document.getElementById(id).style.display = st.sheet !== 'orig' && st.duplex === 'duplex' ? '' : 'none');
