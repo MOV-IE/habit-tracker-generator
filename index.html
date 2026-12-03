@@ -84,7 +84,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
   <fieldset><legend>트래커</legend>
     <div class="row"><label>습관 줄 수</label><input type="number" data-k="rowsN" min="3" max="30"></div>
     <div class="row"><label>줄 높이 (mm)</label><input type="number" data-k="rowH" min="0" step=".5"></div>
-    <p class="hint">줄 수를 줄여도 줄 높이는 그대로고 표가 위쪽에 붙어요. 0이면 12줄이 꽉 차는 높이를 써요. 쪽에 다 안 들어가면 높이를 줄여 맞춰요.</p>
+    <p class="hint">줄 수를 줄여도 줄 높이는 그대로고 표가 위쪽에 붙어요. 0이면 12줄이 꽉 차는 높이를 써요. 습관 이름 글자를 키우면 줄도 그만큼 높아지고, 쪽에 다 안 들어가면 줄 높이와 글자를 줄여 맞춰요.</p>
     <div class="row"><label>습관 칸 폭 (mm)</label><input type="number" data-k="nameW" step="1" min="10"></div>
     <div class="row"><label>합계 칸</label><input type="checkbox" data-k="sum"></div>
     <div class="row"><label>요일 표시</label><div class="seg" data-k="dow"><button data-v="1">s m t</button><button data-v="2">su mo</button><button data-v="none">없음</button></div></div>
@@ -343,7 +343,10 @@ function trackerPage(y, m, back, flat, reds) {
   // 줄 높이는 줄 수와 상관없이 같아요(0이면 12줄이 꽉 차는 높이). 줄이 적으면 표가 위에 붙고, 넘치면 쪽에 맞춰 줄여요.
   const titleH = st.title ? +st.fsTitle * 0.353 + 4.5 : 0;
   const room = H - top - titleH - bot - dowH - dateH;
-  const rowH = Math.min(+st.rowH > 0 ? +st.rowH : room / 12, room / N);
+  // 습관 이름 글자가 줄보다 커지면 줄을 그만큼 높이고, 쪽에 다 안 들어가면 그때만 글자를 줄여요
+  const lineOf = pt => pt * 0.353 * 1.2 + 1.2;
+  const rowH = Math.min(Math.max(+st.rowH > 0 ? +st.rowH : room / 12, lineOf(+st.fsName)), room / N);
+  const nmFit = Math.min(+st.fsName, (rowH - 1.2) / (0.353 * 1.2)), nmSz = nmFit < +st.fsName ? `;font-size:${+Math.max(3, nmFit).toFixed(2)}pt` : '';
   const rowsT = `${hasDow ? dowH + 'mm ' : ''}${dateH}mm repeat(${N},${+rowH.toFixed(4)}mm)`;
   const hr = hasDow ? 2 : 1; // row index of date numbers
   // 날짜 칸이 좁으면(67×105 같은 작은 속지) 두 자리 날짜가 칸에 들어가도록 글자를 줄여요
@@ -383,7 +386,7 @@ function trackerPage(y, m, back, flat, reds) {
   }
   for (let r = 0; r < N; r++) {
     const name = habits[r] ? esc(habits[r].trim()) : '';
-    g += `<div class="nm ht" style="grid-row:${hr+1+r};grid-column:1">${name}</div>`;
+    g += `<div class="nm ht" style="grid-row:${hr+1+r};grid-column:1${nmSz}">${name}</div>`;
     if (st.sum) g += `<div class="cell ht vs" style="grid-row:${hr+1+r};grid-column:${sumCol}"></div>`;
   }
   if (st.sum) g += `<div class="dt" style="grid-row:${hr};grid-column:${sumCol}">✓</div>`;
