@@ -77,8 +77,6 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
     <div class="row"><label>연도 표시</label><div class="seg" data-k="yearPos"><button data-v="br">아래</button><button data-v="none">없음</button></div></div>
     <div class="row"><label>제목</label><input type="text" data-k="title" placeholder="예: habit tracker"></div>
     <div class="row" id="monListRow"><label>월 리스트 (만년형)</label><input type="checkbox" data-k="monList"></div>
-    <div class="row" id="monAlignRow"><label>월 리스트 정렬</label><div class="seg" data-k="monAlign"><button data-v="left">왼쪽</button><button data-v="center">가운데</button><button data-v="spread">고르게</button></div></div>
-    <div class="row" id="monItalicRow"><label>월 리스트 기울임</label><input type="checkbox" data-k="monItalic"></div>
     <div class="row"><label>제목 글자 (pt)</label><input type="number" data-k="fsTitle" step=".5"></div>
     <div class="row"><label>제목 기울임</label><input type="checkbox" data-k="titleItalic"></div>
     <p class="hint">제목은 표 위에 들어가고, 그만큼 표가 아래로 내려가요. 비워 두면 표시하지 않아요.</p>
@@ -235,7 +233,7 @@ let HOL = {"2025-01-01": "1월1일", "2025-01-27": "임시공휴일", "2025-01-2
 const DEFAULTS = {
   embText:'', embFont:"'Open Sans'", embCustom:'', embSize:6, embItalic:false, embWeight:'400', embSpacing:.15, embColor:'#888888', embOpacity:100, embPos:0, embShift:0, ringHoles:'auto',
   mode:'dated', year:2027, from:1, to:12, style:'1', yearPos:'br', title:'',
-  rowsN:12, rowH:0, monList:true, monAlign:'center', monItalic:true, dots:false, dotGap:4, nameW:30, sum:false, dow:'none', vlines:'light', weekLine:false, shade:false, habits:'',
+  rowsN:12, rowH:0, monList:true, dots:false, dotGap:4, nameW:30, sum:false, dow:'none', vlines:'light', weekLine:false, shade:false, habits:'',
   font:"'Open Sans'", customFont:'', fsMonth:15, fsDay:5, fsDate:6, fsName:6.5, fsTitle:9, titleItalic:true, titleFont:'same', customTitleFont:'', nameFont:'same', customNameFont:'', nameItalic:false,
   lineColor:'#1a1a1a', lineW:.15, ink:'#2b2b2b', red:'#c8463a', yearColor:'#888888', shadeColor:'#f4efeb', satColor:false, sat:'#3a62a8',
   holidays:true, extraRed:'',
@@ -398,8 +396,8 @@ function trackerPage(y, m, back, flat, reds) {
 
   // 제목은 표 위에 한 줄로 두고, 그만큼 표를 아래로 밀어요
   const mlx0 = side + +st.nameW, mlw = W - 2 * side - +st.nameW - (st.sum ? 7 : 0);
-  // 월 이름은 날짜 칸 폭 안에 한 줄로 놓아요: 왼쪽·가운데는 한 글자 반 간격으로 붙이고, 고르게는 폭 전체에 펼쳐요
-  const mlist = monList ? `<div class="dt" style="position:absolute;left:${+mlx0.toFixed(3)}mm;width:${+mlw.toFixed(3)}mm;top:${top}mm;height:${+(dtFit * 0.353 + 1).toFixed(3)}mm;justify-content:${st.monAlign === 'left' ? 'flex-start' : st.monAlign === 'spread' ? 'space-around' : 'center'};gap:1.1em;white-space:nowrap;font-style:${st.monItalic ? 'italic' : 'normal'}${dtSz}">${MONTHS.map(mn => `<span>${mn}</span>`).join('')}</div>` : '';
+  // 월 이름은 기울임체로, 한 글자 반 간격으로 붙여 날짜 칸 폭의 가운데에 한 줄로 놓아요
+  const mlist = monList ? `<div class="dt" style="position:absolute;left:${+mlx0.toFixed(3)}mm;width:${+mlw.toFixed(3)}mm;top:${top}mm;height:${+(dtFit * 0.353 + 1).toFixed(3)}mm;justify-content:center;gap:1.1em;white-space:nowrap;font-style:italic${dtSz}">${MONTHS.map(mn => `<span>${mn}</span>`).join('')}</div>` : '';
   const title = st.title ? `<div class="ttl" style="left:${side}mm;top:${top}mm">${esc(st.title)}</div>` : '';
   const yb = (y && st.yearPos === 'br') ? `<div class="yb" style="right:${side}mm;bottom:${Math.max(1, bot - 3.6)}mm">${y}</div>` : '';
   // 선은 SVG로 그려요. 테두리는 인쇄할 때 1px 단위로 반올림되고, 안쪽 그림자는 Safari에서 칸 반대쪽 끝에 가는 선이 새어 나와요.
@@ -528,7 +526,6 @@ function render() {
   show('shadeRow', st.shade);
   show('dotRow', st.dots);
   show('monListRow', st.mode === 'blank');
-  ['monAlignRow','monItalicRow'].forEach(id => show(id, st.mode === 'blank' && st.monList));
   show('satRow', st.satColor);
   ['cropRow','orientRow','safeRow'].forEach(id => show(id, st.sheet !== 'orig'));
   ['backXRow','backYRow','backHint'].forEach(id => document.getElementById(id).style.display = st.sheet !== 'orig' && st.duplex === 'duplex' ? '' : 'none');
