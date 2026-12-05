@@ -397,7 +397,7 @@ function trackerPage(y, m, back, flat, reds) {
   // 제목은 표 위에 한 줄로 두고, 그만큼 표를 아래로 밀어요
   const mlx0 = side + +st.nameW, mlw = W - 2 * side - +st.nameW - (st.sum ? 7 : 0);
   // 월 이름은 한 글자 반 정도 간격으로 붙여서, 날짜 칸 폭의 가운데에 한 줄로 놓아요
-  const mlist = monList ? `<div class="dt" style="position:absolute;left:${+mlx0.toFixed(3)}mm;width:${+mlw.toFixed(3)}mm;top:${top}mm;height:${+(dtFit * 0.353 + 1).toFixed(3)}mm;justify-content:center;gap:1.1em;white-space:nowrap${dtSz}">${MONTHS.map(mn => `<span>${mn}</span>`).join('')}</div>` : '';
+  const mlist = monList ? `<div class="dt" style="position:absolute;left:${+mlx0.toFixed(3)}mm;width:${+mlw.toFixed(3)}mm;top:${top}mm;height:${+(dtFit * 0.353 + 1).toFixed(3)}mm;justify-content:center;gap:1.1em;white-space:nowrap;font-style:italic${dtSz}">${MONTHS.map(mn => `<span>${mn}</span>`).join('')}</div>` : '';
   const title = st.title ? `<div class="ttl" style="left:${side}mm;top:${top}mm">${esc(st.title)}</div>` : '';
   const yb = (y && st.yearPos === 'br') ? `<div class="yb" style="right:${side}mm;bottom:${Math.max(1, bot - 3.6)}mm">${y}</div>` : '';
   // 선은 SVG로 그려요. 테두리는 인쇄할 때 1px 단위로 반올림되고, 안쪽 그림자는 Safari에서 칸 반대쪽 끝에 가는 선이 새어 나와요.
