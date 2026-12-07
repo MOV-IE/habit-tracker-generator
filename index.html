@@ -161,7 +161,7 @@ textarea{width:100%;height:64px;border:1px solid #ccc;border-radius:6px;padding:
   <fieldset><legend>미리보기</legend>
     <div class="row"><label>링 위치 표시</label><input type="checkbox" data-k="showRing"></div>
     <div class="row"><label>출력본 그대로 보기</label><input type="checkbox" data-k="outView"></div>
-    <p class="hint">끄면 속지를 눕혀서 쓰는 방향(가로)으로 보여 줘요. 켜면 실제로 인쇄되는 모양(세로로 돌아간 속지, 용지 배치)을 보여 줘요. 어느 쪽이든 PDF는 똑같이 저장돼요.</p>
+    <p class="hint">속지 크기에서 끄면 속지를 눕혀서 쓰는 방향(가로)으로, 켜면 실제로 인쇄되는 모양(세로로 돌아간 속지)으로 보여 줘요. A4·A5를 고르면 늘 용지 배치 그대로 보여 줘요. 어느 쪽이든 PDF는 똑같이 저장돼요.</p>
     <div class="row"><label>확대</label><input type="range" data-k="zoom" min="1" max="4" step=".1" style="width:130px"></div>
   </fieldset>
 
@@ -489,7 +489,7 @@ function render() {
     for (let m = a; m <= b; m++) months.push([+st.year, m]);
   }
   const isBack = i => st.duplex === 'duplex' && i % 2 === 1; // 단면이면 모두 앞면(링이 같은 쪽)
-  const flat = !st.outView && !printing; // 화면에서는 눕힌 방향으로 보여 줘요
+  const flat = st.sheet === 'orig' && !st.outView && !printing; // 속지 크기일 때만 화면에서 눕힌 방향으로 보여 줘요. A4·A5는 늘 용지 배치를 보여 줘요
   const reds = redSet();
   const pages = months.map(([y, m], i) => trackerPage(y, m, isBack(i), flat, reds));
   const dyn = document.getElementById('dyn');
